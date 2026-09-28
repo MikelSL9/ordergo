@@ -82,3 +82,12 @@ span {
   background-color: #15803d;
 }
 
+.daily-counts-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 2rem;
+}
+

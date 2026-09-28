@@ -2,6 +2,7 @@ import { useState } from 'react';
 import './App.css'
 import OrderForm from './components/OrderForm';
 import OrderList from './components/OrderList';
+import DailyProductCounts from './components/DailyProductCounts';
 
 let nextOrderId = 1
 
@@ -46,6 +47,9 @@ function App() {
       <OrderList
         orders={orders}
         onToggleStatus={handleToggleStatus}
+      />
+      <DailyProductCounts
+        orders={orders}
       />
     </main>
   )
