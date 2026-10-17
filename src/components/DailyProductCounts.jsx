@@ -1,28 +1,66 @@
 import { useState } from "react"
 
-function calculateReservedProductQuantity(dailyOrders, productId) {
-  const reservedProductCount = dailyOrders.reduce((total, order) => {
-    const reservedProduct = order.products.find(
+function calculateProductQuantity(orders, productId) {
+  const productQuantity = orders.reduce((total, order) => {
+    const orderProduct = order.products.find(
       (product) => product.productId === productId
     )
 
-    if (!reservedProduct) {
+    if (!orderProduct) {
       return total
     }
 
-    return total + reservedProduct.quantity
+    return total + orderProduct.quantity
   }, 0)
 
-  return reservedProductCount
+  return productQuantity
 }
 
-function DailyProductCounts({ orders }) {
+function DailyProductCounts({ orders, extrasByDate, onSaveExtras }) {
+
 
   const [selectedDate, setSelectedDate] = useState('');
+  const [isEditingExtras, setIsEditingExtras] = useState(false)
+  const [extrasError, setExtrasError] = useState('')
 
   const dailyOrders = orders.filter((order) => {
     return order.pickupDate === selectedDate
   })
+
+  const normalDailyOrders = dailyOrders.filter((order) => {
+    return !order.isExtra
+  })
+
+  const extraDailyOrders = dailyOrders.filter((order) => {
+    return order.isExtra
+  })
+
+  const isExtrasConfigured = Object.hasOwn(extrasByDate, selectedDate)
+
+  function handleOpenExtrasEditor() {
+    setExtrasError('')
+    setIsEditingExtras(true)
+  }
+
+  function handleCancelExtrasEditor() {
+    setExtrasError('')
+    setIsEditingExtras(false)
+  }
+
+  function handleSaveExtras(event) {
+    event.preventDefault()
+    const quantity = event.currentTarget.elements.namedItem('preparedExtrasInput').valueAsNumber
+
+    if (!Number.isInteger(quantity) || quantity < 0) {
+      setExtrasError('Introduce una cantidad entera igual o mayor que cero.')
+      return
+    }
+
+    onSaveExtras(selectedDate, quantity)
+    setExtrasError('')
+    setIsEditingExtras(false)
+
+  }
 
   return (
     <>
@@ -33,18 +71,60 @@ function DailyProductCounts({ orders }) {
           id='selectedDate'
           name='selectedDate'
           value={selectedDate}
-          onChange={(event) => setSelectedDate(event.target.value)}
+          onChange={(event) => {
+            setSelectedDate(event.target.value)
+            setIsEditingExtras(false)
+            setExtrasError('')
+          }
+          }
         />
 
         {selectedDate && (
           <>
             <p>La fecha seleccionada es: {selectedDate}</p>
-            <p>El total de pollos enteros reservados es de: {calculateReservedProductQuantity(dailyOrders, 'pollo-entero')}</p>
-            <p>El total de medios pollos reservados es de: {calculateReservedProductQuantity(dailyOrders, 'medio-pollo')}</p>
-            <p>El total de costillares reservados es de: {calculateReservedProductQuantity(dailyOrders, 'costillar')}</p>
-            <p>El total de conejos reservados es de: {calculateReservedProductQuantity(dailyOrders, 'conejo')}</p>
 
-            <h2>Pedidos: {dailyOrders.length} </h2>
+            <h2>Resumen de pedidos</h2>
+            <p>Total de pedidos: {dailyOrders.length} </p>
+
+            <p>Medios pollos: {calculateProductQuantity(dailyOrders, 'medio-pollo')}</p>
+            <p>Costillares: {calculateProductQuantity(dailyOrders, 'costillar')}</p>
+            <p>Conejos: {calculateProductQuantity(dailyOrders, 'conejo')}</p>
+
+            <h2>Pedidos extra</h2>
+            <p>Total de pedidos extra: {extraDailyOrders.length}</p>
+
+            <h2>Pollos enteros</h2>
+            <p>Reservados: {calculateProductQuantity(normalDailyOrders, 'pollo-entero')}</p>
+            <p>Extras pedidos: {calculateProductQuantity(extraDailyOrders, 'pollo-entero')}</p>
+            <p>Extras previstos: {isExtrasConfigured ? extrasByDate[selectedDate] : 'Sin configurar'}</p>
+
+            {isEditingExtras ? (
+              <form onSubmit={handleSaveExtras} noValidate>
+                <label htmlFor="preparedExtrasInput">Extras previstos</label>
+                <input
+                  type="number"
+                  id="preparedExtrasInput"
+                  name="preparedExtrasInput"
+                  min="0"
+                  step="1"
+                  defaultValue={isExtrasConfigured ? extrasByDate[selectedDate] : 0}
+                  aria-invalid={Boolean(extrasError)}
+                  aria-describedby={extrasError ? 'preparedExtrasError' : undefined}
+                />
+                {extrasError && <p id="preparedExtrasError" role="alert">{extrasError}</p>}
+                <p>Si no quieres configurar pollos extras para esta fecha, pulsa CANCELAR</p>
+                <button type="submit">Guardar</button>
+                <button type="button" onClick={handleCancelExtrasEditor}>
+                  Cancelar
+                </button>
+              </form>
+            ) : (
+              <>
+                <button type="button" onClick={handleOpenExtrasEditor}>
+                  {isExtrasConfigured ? 'Editar extras' : 'Configurar extras'}
+                </button>
+              </>
+            )}
           </>)}
       </section>
 

@@ -9,6 +9,7 @@ let nextOrderId = 1
 function App() {
 
   const [orders, setOrders] = useState([])
+  const [extrasByDate, setExtrasByDate] = useState({})
 
   const handleCreateOrder = (orderData) => {
     const newOrder = {
@@ -34,6 +35,13 @@ function App() {
     }))
   }
 
+  const handleSaveExtras = (date, quantity) => {
+    setExtrasByDate((currentExtrasByDate) => ({
+      ...currentExtrasByDate,
+      [date]: quantity,
+    }))
+  }
+
   return (
     <main className='app'>
       <header className='app-header'>
@@ -50,6 +58,8 @@ function App() {
       />
       <DailyProductCounts
         orders={orders}
+        extrasByDate={extrasByDate}
+        onSaveExtras={handleSaveExtras}
       />
     </main>
   )

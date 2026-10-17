@@ -62,6 +62,7 @@ function OrderForm({ onCreateOrder }) {
       customerPhone: trimmedPhone,
       pickupDate: formData.get('pickupDate'),
       pickupTime: formData.get('pickupTime'),
+      isExtra: formData.has('extra'),
       products: selectedProducts,
       notes: trimmedNotes
     }
@@ -117,6 +118,11 @@ function OrderForm({ onCreateOrder }) {
         <div className='form-field'>
           <label htmlFor='notes'>Notas: </label>
           <textarea id='notes' name='notes' rows="5"></textarea>
+        </div>
+
+        <div>
+          <label htmlFor="extra">Pedido extra</label>
+          <input type="checkbox" id="extra" name="extra" />
         </div>
 
         <fieldset>

@@ -2,7 +2,7 @@ import { PRODUCT_CATALOG } from '../data/productCatalog';
 
 function OrderItem({ order, onToggleStatus }) {
 
-  const statusLabel = order.status === 'pending' ? 'Pendiente' : 'Listo'
+  const statusLabel = order.status === 'pending' ? 'Pendiente' : 'Entregado'
 
   const handleStatusClick = () => {
     onToggleStatus(order.id)
@@ -12,6 +12,7 @@ function OrderItem({ order, onToggleStatus }) {
     <article className='order-card'>
       <header className="order-card-header">
         <h3>Pedido {order.id}</h3>
+        {order.isExtra && <p>Pedido Extra</p>}
         <time dateTime={`${order.pickupDate}T${order.pickupTime}`}>
           {order.pickupDate} · {order.pickupTime}
         </time>
