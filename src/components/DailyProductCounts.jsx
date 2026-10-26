@@ -16,7 +16,7 @@ function calculateProductQuantity(orders, productId) {
   return productQuantity
 }
 
-function DailyProductCounts({ orders, extrasByDate, onSaveExtras }) {
+function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras }) {
 
 
   const [selectedDate, setSelectedDate] = useState('');
@@ -45,6 +45,18 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras }) {
   function handleCancelExtrasEditor() {
     setExtrasError('')
     setIsEditingExtras(false)
+  }
+
+  function handleResetClick() {
+    const isConfirmed = window.confirm(
+      `¿Quieres quitar la configuración de extras del día ${selectedDate}? Los pedidos existentes se conservarán.`
+    )
+
+    if (!isConfirmed) {
+      return
+    }
+
+    onDeleteExtras(selectedDate)
   }
 
   function handleSaveExtras(event) {
@@ -112,7 +124,6 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras }) {
                   aria-describedby={extrasError ? 'preparedExtrasError' : undefined}
                 />
                 {extrasError && <p id="preparedExtrasError" role="alert">{extrasError}</p>}
-                <p>Si no quieres configurar pollos extras para esta fecha, pulsa CANCELAR</p>
                 <button type="submit">Guardar</button>
                 <button type="button" onClick={handleCancelExtrasEditor}>
                   Cancelar
@@ -123,6 +134,11 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras }) {
                 <button type="button" onClick={handleOpenExtrasEditor}>
                   {isExtrasConfigured ? 'Editar extras' : 'Configurar extras'}
                 </button>
+                {isExtrasConfigured &&
+                  <button type="button" onClick={handleResetClick}>
+                    Restablecer
+                  </button>
+                }
               </>
             )}
           </>)}

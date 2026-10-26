@@ -42,6 +42,14 @@ function App() {
     }))
   }
 
+  const handleResetExtras = (date) => {
+    setExtrasByDate((currentExtrasByDate) => {
+      const nextExtrasByDate = { ...currentExtrasByDate }
+      delete nextExtrasByDate[date]
+      return nextExtrasByDate
+    })
+  }
+
   return (
     <main className='app'>
       <header className='app-header'>
@@ -60,6 +68,7 @@ function App() {
         orders={orders}
         extrasByDate={extrasByDate}
         onSaveExtras={handleSaveExtras}
+        onDeleteExtras={handleResetExtras}
       />
     </main>
   )
