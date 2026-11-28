@@ -16,6 +16,10 @@ function calculateProductQuantity(orders, productId) {
   return productQuantity
 }
 
+function calculateChickenQuantity(orders) {
+  return calculateProductQuantity(orders, 'pollo-entero') + calculateProductQuantity(orders, 'medio-pollo') / 2
+}
+
 function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras }) {
 
 
@@ -34,6 +38,9 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras
   const extraDailyOrders = dailyOrders.filter((order) => {
     return order.isExtra
   })
+
+  const reservedChickenQuantity = calculateChickenQuantity(normalDailyOrders)
+  const extraChickenQuantity = calculateChickenQuantity(extraDailyOrders)
 
   const isExtrasConfigured = Object.hasOwn(extrasByDate, selectedDate)
 
@@ -97,7 +104,6 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras
 
             <h2>Resumen de pedidos</h2>
             <p>Total de pedidos: {dailyOrders.length} </p>
-
             <p>Medios pollos: {calculateProductQuantity(dailyOrders, 'medio-pollo')}</p>
             <p>Costillares: {calculateProductQuantity(dailyOrders, 'costillar')}</p>
             <p>Conejos: {calculateProductQuantity(dailyOrders, 'conejo')}</p>
@@ -105,10 +111,12 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras
             <h2>Pedidos extra</h2>
             <p>Total de pedidos extra: {extraDailyOrders.length}</p>
 
-            <h2>Pollos enteros</h2>
-            <p>Reservados: {calculateProductQuantity(normalDailyOrders, 'pollo-entero')}</p>
-            <p>Extras pedidos: {calculateProductQuantity(extraDailyOrders, 'pollo-entero')}</p>
-            <p>Extras previstos: {isExtrasConfigured ? extrasByDate[selectedDate] : 'Sin configurar'}</p>
+            <h2>Resumen de pollos</h2>
+
+            <p>Reservados: <strong>{reservedChickenQuantity}</strong></p>
+            <p>Extras pedidos: <strong>{extraChickenQuantity}</strong></p>
+            <p>Extras previstos: <strong>{isExtrasConfigured ? extrasByDate[selectedDate] : 'Sin configurar'}</strong></p>
+            <p>Extras disponibles: <strong>{isExtrasConfigured ? extrasByDate[selectedDate] - extraChickenQuantity : 'Sin configurar'}</strong></p>
 
             {isEditingExtras ? (
               <form onSubmit={handleSaveExtras} noValidate>
