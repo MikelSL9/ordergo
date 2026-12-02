@@ -1,24 +1,5 @@
 import { useState } from "react"
-
-function calculateProductQuantity(orders, productId) {
-  const productQuantity = orders.reduce((total, order) => {
-    const orderProduct = order.products.find(
-      (product) => product.productId === productId
-    )
-
-    if (!orderProduct) {
-      return total
-    }
-
-    return total + orderProduct.quantity
-  }, 0)
-
-  return productQuantity
-}
-
-function calculateChickenQuantity(orders) {
-  return calculateProductQuantity(orders, 'pollo-entero') + calculateProductQuantity(orders, 'medio-pollo') / 2
-}
+import { calculateChickenQuantity, calculateProductQuantity } from '../utils/productQuantities'
 
 function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras }) {
 
@@ -75,7 +56,13 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras
       return
     }
 
-    onSaveExtras(selectedDate, quantity)
+    const { saved, message } = onSaveExtras(selectedDate, quantity)
+
+    if (!saved) {
+      setExtrasError(message)
+      return
+    }
+
     setExtrasError('')
     setIsEditingExtras(false)
 
@@ -131,7 +118,7 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras
                   aria-invalid={Boolean(extrasError)}
                   aria-describedby={extrasError ? 'preparedExtrasError' : undefined}
                 />
-                {extrasError && <p id="preparedExtrasError" role="alert">{extrasError}</p>}
+                {extrasError && <p id="preparedExtrasError" className="form-error" role="alert">{extrasError}</p>}
                 <button type="submit">Guardar</button>
                 <button type="button" onClick={handleCancelExtrasEditor}>
                   Cancelar

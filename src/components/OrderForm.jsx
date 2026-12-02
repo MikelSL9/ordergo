@@ -11,9 +11,11 @@ function OrderForm({ onCreateOrder }) {
     products: false,
     quantities: false
   })
+  const [saveError, setSaveError] = useState('')
 
   const handleSubmit = (event) => {
     event.preventDefault()
+    setSaveError('')
 
     const formData = new FormData(event.target)
 
@@ -67,7 +69,13 @@ function OrderForm({ onCreateOrder }) {
       notes: trimmedNotes
     }
 
-    onCreateOrder(orderData)
+    const { saved, message } = onCreateOrder(orderData)
+
+    if (!saved) {
+      setSaveError(message)
+      return
+    }
+
     event.target.reset()
   }
 
@@ -152,6 +160,7 @@ function OrderForm({ onCreateOrder }) {
             <span>Cantidad inválida</span>
           )}
         </fieldset>
+        {saveError && <p className="form-error" role="alert">{saveError}</p>}
         <button type='submit'>Enviar</button>
       </form>
     </section>

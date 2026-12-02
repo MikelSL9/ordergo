@@ -16,7 +16,8 @@
   gap: 0.5rem;
 }
 
-span {
+span,
+.form-error {
   color: red;
   font-size: 1rem;
 }
