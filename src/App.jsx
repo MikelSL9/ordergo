@@ -4,6 +4,7 @@ import OrderForm from './components/OrderForm';
 import OrderList from './components/OrderList';
 import DailyProductCounts from './components/DailyProductCounts';
 import { calculateChickenQuantity } from './utils/productQuantities';
+import { Route, Routes, Link, NavLink } from 'react-router';
 
 let nextOrderId = 1
 
@@ -91,20 +92,34 @@ function App() {
         <h1>OrderGo</h1>
         <p>Gestión rápida de pedidos</p>
       </header>
-      <OrderForm
-        onCreateOrder={handleCreateOrder}
-      />
 
-      <OrderList
-        orders={orders}
-        onToggleStatus={handleToggleStatus}
-      />
-      <DailyProductCounts
-        orders={orders}
-        extrasByDate={extrasByDate}
-        onSaveExtras={handleSaveExtras}
-        onDeleteExtras={handleResetExtras}
-      />
+      <nav aria-label="Navegación principal">
+        <NavLink to="/" end>Pedidos</NavLink>{' '}
+        <NavLink to="/resumen">Resumen</NavLink>
+      </nav>
+
+      <Link to="/pedidos/nuevo">Nuevo pedido</Link>
+
+      <Routes>
+        <Route path="/" element=
+          {<OrderList
+            orders={orders}
+            onToggleStatus={handleToggleStatus}
+          />} />
+
+        <Route path="/pedidos/nuevo" element=
+          {<OrderForm
+            onCreateOrder={handleCreateOrder}
+          />} />
+
+        <Route path="/resumen" element=
+          {<DailyProductCounts
+            orders={orders}
+            extrasByDate={extrasByDate}
+            onSaveExtras={handleSaveExtras}
+            onDeleteExtras={handleResetExtras}
+          />} />
+      </Routes>
     </main>
   )
 }
