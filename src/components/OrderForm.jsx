@@ -12,10 +12,12 @@ function OrderForm({ onCreateOrder }) {
     quantities: false
   })
   const [saveError, setSaveError] = useState('')
+  const [saveConfirmation, setSaveConfirmation] = useState('')
 
   const handleSubmit = (event) => {
     event.preventDefault()
     setSaveError('')
+    setSaveConfirmation('')
 
     const formData = new FormData(event.target)
 
@@ -77,12 +79,13 @@ function OrderForm({ onCreateOrder }) {
     }
 
     event.target.reset()
+    setSaveConfirmation('Pedido creado')
   }
 
   return (
     <section>
       <h2>Nuevo pedido: </h2>
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit} onChange={() => setSaveConfirmation('')} noValidate>
         <div className="form-field">
           <label htmlFor='name'>Nombre completo: </label>
           <input
@@ -162,6 +165,7 @@ function OrderForm({ onCreateOrder }) {
         </fieldset>
         {saveError && <p className="form-error" role="alert">{saveError}</p>}
         <button type='submit'>Enviar</button>
+        <div role="status">{saveConfirmation}</div>
       </form>
     </section>
 
