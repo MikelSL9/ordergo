@@ -1,12 +1,131 @@
-.app {
+.app-layout {
   width: 100%;
   max-width: 400px;
   margin-inline: auto;
+  display: grid;
+  height: 100vh;
+  height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background-color: var(--bg);
+  color-scheme: dark;
+}
+
+.app-layout > main {
+  min-width: 0;
 }
 
 .app-header {
-  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--text);
+}
+
+.app-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-h);
+  font-size: 1.125rem;
+}
+
+.app-mark {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background-color: var(--text-h);
+  color: var(--bg);
+  font-weight: 750;
+}
+
+.app-header > small {
+  color: var(--text);
+  font-size: 0.875rem;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.app-screen {
+  display: grid;
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.app-screen-heading {
+  padding: 1rem;
+}
+
+.app-screen-eyebrow {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.app-screen-heading > h1 {
+  margin: 0.25rem 0 0;
+  color: var(--text-h);
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -1.68px;
+  overflow-wrap: anywhere;
+}
+
+.app-screen-body {
+  overflow: auto;
+  padding: 0 1rem 1.25rem;
+  scroll-padding-block: 1rem;
+}
+
+.app-footer {
+  border-top: 1px solid var(--text);
+  background-color: var(--bg);
+  padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.app-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.app-nav > a {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  padding: 0.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  color: var(--text-h);
+  font-size: 0.875rem;
+  line-height: 1.2;
   text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.app-nav > a[aria-current="page"] {
+  border-color: var(--text-h);
+  font-weight: 750;
+}
+
+@media (hover: hover) {
+  .app-nav > a:hover {
+    background-color: color-mix(in srgb, var(--bg), var(--text-h) 14%);
+  }
+}
+
+.app-nav > a:focus-visible {
+  outline: 2px solid var(--text-h);
+  outline-offset: 2px;
 }
 
 .form-field {
@@ -16,8 +135,7 @@
   gap: 0.5rem;
 }
 
-span,
-.form-error {
+span {
   color: red;
   font-size: 1rem;
 }
@@ -39,56 +157,168 @@ span,
   width: 100%;
 }
 
-.orders-list {
+.orders-list,
+.daily-counts-list {
   display: grid;
-  gap: 1rem;
-  margin-top: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
 }
 
-.order-card {
-  padding: 1rem;
-  border: 1px solid #d0d0d0;
+:is(.orders-list, .daily-counts-list) :where(p, h2, h3, dl, dd) {
+  margin: 0;
+}
+
+:is(.orders-list, .daily-counts-list) label {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+:is(.orders-list, .daily-counts-list) > label {
+  margin-bottom: 0.25rem;
+}
+
+:is(.orders-list, .daily-counts-list) > input {
+  margin-bottom: 1rem;
+}
+
+:is(.orders-list, .daily-counts-list) :where(input, button) {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--text);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+}
+
+:is(.orders-list, .daily-counts-list) input {
+  width: 100%;
+}
+
+:is(.orders-list, .daily-counts-list) button {
+  cursor: pointer;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+:is(.orders-list, .daily-counts-list) :focus-visible {
+  outline: 2px solid var(--text-h);
+  outline-offset: 3px;
+}
+
+.orders-list .order-card,
+.daily-counts-list .daily-counts-panel {
+  padding: 0.75rem;
+  border: 1px solid var(--text);
   border-radius: 0.75rem;
 }
 
-.order-status-button {
-  padding: 0.625rem 1rem;
-  border: 1px solid transparent;
-  border-radius: 0.5rem;
-  color: #ffffff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+.orders-list .order-card + .order-card,
+.daily-counts-list .daily-counts-panel + .daily-counts-panel {
+  margin-top: 0.75rem;
 }
 
-.order-card-status {
+.orders-list .order-card-header,
+.daily-counts-list .daily-counts-actions {
   display: flex;
-  justify-content: center;
-  gap: 2rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
 }
 
-.order-status-button--pending {
-  background-color: #1e40af;
+.orders-list .order-card-header {
+  align-items: baseline;
 }
 
-.order-status-button--pending:hover {
-  background-color: #1d4ed8;
+.orders-list .order-card-header time {
+  flex-basis: 100%;
 }
 
-.order-status-button--delivered{
-  background-color: #166534;
+.orders-list .order-card-customer,
+.daily-counts-list .daily-counts-actions {
+  margin-top: 0.5rem;
 }
 
-.order-status-button--delivered:hover {
-  background-color: #15803d;
+.orders-list .order-card :where(h3, strong, a),
+.daily-counts-list :where(h2, h3, dd) {
+  color: var(--text-h);
 }
 
-.daily-counts-list {
+.orders-list .order-card-header h3,
+.daily-counts-list .daily-counts-panel h2 {
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+.orders-list .order-card-customer a {
+  text-underline-offset: 0.2em;
+}
+
+.orders-list .order-card ul {
+  margin-block: 0.75rem;
+  padding-inline-start: 1.25rem;
+}
+
+.orders-list .order-card-status {
+  margin-top: 0.5rem;
+}
+
+.daily-counts-list > p,
+.daily-counts-list .daily-counts-panel h2 {
+  margin-bottom: 0.75rem;
+}
+
+.daily-counts-list .daily-counts-panel h3 {
+  margin-block: 0.75rem 0.375rem;
+  font-size: 1rem;
+}
+
+.daily-counts-list dl > div {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 0.3rem;
-  margin: 2rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.daily-counts-list dl > div + div {
+  margin-top: 0.375rem;
+}
+
+.daily-counts-list dd {
+  margin-inline-start: auto;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-counts-list form {
+  margin-top: 0.75rem;
+}
+
+.daily-counts-list .daily-counts-field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.daily-counts-list form .daily-counts-actions > button {
+  flex: 1 1 7rem;
+}
+
+.daily-counts-list button[type="submit"] {
+  border-color: var(--text-h);
+  background: var(--text-h);
+  color: var(--bg);
+  font-weight: 750;
+}
+
+.daily-counts-list input[aria-invalid="true"] {
+  border-style: dashed;
+  border-color: var(--text-h);
+}
+
+.daily-counts-list .form-error {
+  padding-inline-start: 0.5rem;
+  border-inline-start: 2px solid var(--text-h);
+  color: var(--text-h);
+  font-size: 0.875rem;
 }
 

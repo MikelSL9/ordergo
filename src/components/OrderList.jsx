@@ -30,16 +30,13 @@ function OrderList({ orders, onToggleStatus }) {
       ) : ordersForDate.length === 0 ? (
         <p>No hay pedidos para esta fecha</p>
       ) : (
-        <>
-          <h2>Pedidos: </h2>
-          {ordersForDate.map((order) => (
-            <OrderItem
-              key={order.id}
-              order={order}
-              onToggleStatus={onToggleStatus}
-            />
-          ))}
-        </>
+        ordersForDate.map((order) => (
+          <OrderItem
+            key={order.id}
+            order={order}
+            onToggleStatus={onToggleStatus}
+          />
+        ))
       )}
     </section>
   )

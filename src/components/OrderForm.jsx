@@ -1,5 +1,27 @@
 import { useState } from 'react';
 import { PRODUCT_CATALOG } from '../data/productCatalog';
+import styles from './OrderForm.module.css';
+
+const categoryLabels = { carnes: 'Carnes', patatas: 'Patatas', croquetas: 'Croquetas' }
+const productGroups = new Map()
+for (const product of PRODUCT_CATALOG) {
+  if (!productGroups.has(product.category)) productGroups.set(product.category, [])
+  productGroups.get(product.category).push(product)
+}
+
+const dateShortcuts = [
+  { offset: 0, label: 'Hoy' },
+  { offset: 1, label: 'Mañana' },
+]
+
+function getLocalDate(offset) {
+  const date = new Date()
+  date.setDate(date.getDate() + offset)
+  const year = String(date.getFullYear()).padStart(4, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
 
 function OrderForm({ onCreateOrder }) {
 
@@ -13,13 +35,39 @@ function OrderForm({ onCreateOrder }) {
   })
   const [saveError, setSaveError] = useState('')
   const [saveConfirmation, setSaveConfirmation] = useState('')
+  // Keep the native inputs as the source of truth for submission and reset.
+  const [pickupDate, setPickupDate] = useState('')
+  const [quantityValues, setQuantityValues] = useState({})
+
+  const updateInputFeedback = (input) => {
+    setSaveConfirmation('')
+    if (input.name === 'pickupDate') setPickupDate(input.value)
+    if (input.name.startsWith('quantity-')) {
+      const quantity = Number(input.value)
+      setQuantityValues((current) => ({ ...current, [input.name]: quantity }))
+    }
+  }
+
+  const selectDate = (form, offset) => {
+    const input = form.elements.namedItem('pickupDate')
+    input.value = getLocalDate(offset)
+    updateInputFeedback(input)
+  }
+
+  const adjustQuantity = (form, inputName, adjustment) => {
+    const input = form.elements.namedItem(inputName)
+    const quantity = Number(input.value)
+    input.value = String(Math.max(0, (Number.isInteger(quantity) ? quantity : 0) + adjustment))
+    updateInputFeedback(input)
+  }
 
   const handleSubmit = (event) => {
     event.preventDefault()
     setSaveError('')
     setSaveConfirmation('')
 
-    const formData = new FormData(event.target)
+    const form = event.currentTarget
+    const formData = new FormData(form)
 
     const trimmedName = formData.get('name').trim()
     const trimmedPhone = formData.get('phone').trim()
@@ -35,7 +83,8 @@ function OrderForm({ onCreateOrder }) {
       }
     })
 
-    const hasInvalidQuantity = productsWithQuantity.some((product) => !Number.isInteger(product.quantity) || product.quantity < 0)
+    const invalidQuantity = productsWithQuantity.find((product) => !Number.isInteger(product.quantity) || product.quantity < 0)
+    const hasInvalidQuantity = Boolean(invalidQuantity)
 
     const selectedProducts = productsWithQuantity.filter((product) => product.quantity > 0)
 
@@ -50,14 +99,10 @@ function OrderForm({ onCreateOrder }) {
 
     setErrors(nextErrors)
 
-    if (
-      nextErrors.name ||
-      nextErrors.phone ||
-      nextErrors.pickupDate ||
-      nextErrors.pickupTime ||
-      nextErrors.products ||
-      nextErrors.quantities
-    ) {
+    const firstInvalidField = ['name', 'phone', 'pickupDate', 'pickupTime'].find((name) => nextErrors[name])
+    if (firstInvalidField || nextErrors.products || nextErrors.quantities) {
+      const inputName = firstInvalidField ?? `quantity-${invalidQuantity?.productId ?? PRODUCT_CATALOG[0].id}`
+      form.elements.namedItem(inputName).focus()
       return
     }
 
@@ -78,97 +123,123 @@ function OrderForm({ onCreateOrder }) {
       return
     }
 
-    event.target.reset()
+    form.reset()
+    setPickupDate('')
+    setQuantityValues({})
     setSaveConfirmation('Pedido creado')
   }
 
+  const productError = errors.quantities ? 'Cantidad inválida' : errors.products ? 'Selecciona al menos un producto' : ''
+
   return (
-    <section>
-      <h2>Nuevo pedido: </h2>
-      <form onSubmit={handleSubmit} onChange={() => setSaveConfirmation('')} noValidate>
-        <div className="form-field">
-          <label htmlFor='name'>Nombre completo: </label>
-          <input
-            type="text"
-            id='name'
-            name='name'
-            required
-          />
-          {errors.name && <span>El nombre es obligatorio</span>}
-        </div>
-        <div className='form-field'>
-          <label htmlFor='phone'>Teléfono: </label>
-          <input
-            type="tel"
-            id='phone'
-            name='phone'
-            required
-          />
-          {errors.phone && <span>El teléfono es obligatorio</span>}
-        </div>
-        <div className='form-field'>
-          <label htmlFor='pickupDate'>Fecha: </label>
-          <input
-            type="date"
-            id='pickupDate'
-            name='pickupDate'
-            required
-          />
-          {errors.pickupDate && <span>La fecha es obligatoria</span>}
-        </div>
-        <div className='form-field'>
-          <label htmlFor='pickupTime'>Hora: </label>
-          <input
-            type="time"
-            id='pickupTime'
-            name='pickupTime'
-            required
-          />
-          {errors.pickupTime && <span>La hora es obligatoria</span>}
-        </div>
-        <div className='form-field'>
-          <label htmlFor='notes'>Notas: </label>
-          <textarea id='notes' name='notes' rows="5"></textarea>
-        </div>
+    <form className={styles.form} onSubmit={handleSubmit} onChange={(event) => updateInputFeedback(event.target)} noValidate>
+      <div className={styles.fields}>
+        <section className={styles.band} aria-labelledby="customer-heading">
+          <h2 id="customer-heading"><span className={styles.index} aria-hidden="true">01</span> Cliente</h2>
+          <div className={styles.fieldGroup}>
+            <div className={styles.field}>
+              <label htmlFor="name">Nombre completo</label>
+              <input type="text" id="name" name="name" required
+                aria-invalid={errors.name || undefined}
+                aria-describedby={errors.name ? 'name-error' : undefined}
+              />
+              {errors.name && <p className={styles.error} id="name-error">El nombre es obligatorio</p>}
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="phone">Teléfono</label>
+              <input type="tel" id="phone" name="phone" required
+                aria-invalid={errors.phone || undefined}
+                aria-describedby={errors.phone ? 'phone-error' : undefined}
+              />
+              {errors.phone && <p className={styles.error} id="phone-error">El teléfono es obligatorio</p>}
+            </div>
+          </div>
+        </section>
 
-        <div>
-          <label htmlFor="extra">Pedido extra</label>
-          <input type="checkbox" id="extra" name="extra" />
-        </div>
-
-        <fieldset>
-          <legend>Productos</legend>
-          <div className='products-grid'>
-            {PRODUCT_CATALOG.map((product) => (
-              <div className="product-field" key={product.id}>
-                <label htmlFor={`quantity-${product.id}`}>
-                  {product.name}
-                </label>
-
-                <input
-                  type="number"
-                  id={`quantity-${product.id}`}
-                  name={`quantity-${product.id}`}
-                  min="0"
-                  step="1"
-                  defaultValue="0"
-                />
-              </div>
+        <section className={styles.band} aria-labelledby="pickup-heading">
+          <h2 id="pickup-heading"><span className={styles.index} aria-hidden="true">02</span> Recogida</h2>
+          <div className={styles.shortcuts} role="group" aria-label="Atajos de fecha">
+            {dateShortcuts.map(({ offset, label }) => (
+              <button type="button" key={offset} aria-pressed={pickupDate === getLocalDate(offset)}
+                onClick={(event) => selectDate(event.currentTarget.form, offset)}
+              >
+                {label}
+              </button>
             ))}
           </div>
-          {errors.products && (
-            <span>Selecciona al menos un producto</span>
-          )}
-          {errors.quantities && (
-            <span>Cantidad inválida</span>
-          )}
-        </fieldset>
-        {saveError && <p className="form-error" role="alert">{saveError}</p>}
-        <button type='submit'>Enviar</button>
-        <div role="status">{saveConfirmation}</div>
-      </form>
-    </section>
+          <div className={styles.dateTime}>
+            <div className={styles.field}>
+              <label htmlFor="pickupDate">Fecha</label>
+              <input type="date" id="pickupDate" name="pickupDate" required
+                aria-invalid={errors.pickupDate || undefined}
+                aria-describedby={errors.pickupDate ? 'pickup-date-error' : undefined}
+              />
+              {errors.pickupDate && <p className={styles.error} id="pickup-date-error">La fecha es obligatoria</p>}
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="pickupTime">Hora</label>
+              <input type="time" id="pickupTime" name="pickupTime" required
+                aria-invalid={errors.pickupTime || undefined}
+                aria-describedby={errors.pickupTime ? 'pickup-time-error' : undefined}
+              />
+              {errors.pickupTime && <p className={styles.error} id="pickup-time-error">La hora es obligatoria</p>}
+            </div>
+          </div>
+        </section>
 
+        <section className={styles.band} aria-labelledby="products-heading">
+          <h2 id="products-heading"><span className={styles.index} aria-hidden="true">03</span> Productos</h2>
+          {productError && <p className={styles.error} id="products-error">{productError}</p>}
+          {[...productGroups].map(([category, products]) => (
+            <section className={styles.category} key={category} aria-labelledby={`category-${category}`}>
+              <h3 id={`category-${category}`}>{categoryLabels[category] ?? category}</h3>
+              <div className={styles.catalog}>
+                {products.map((product) => {
+                  const inputName = `quantity-${product.id}`
+                  const quantity = quantityValues[inputName] ?? 0
+                  return (
+                    <div className={styles.product} data-selected={quantity > 0 || undefined} key={product.id}>
+                      <label htmlFor={inputName}>{product.name}</label>
+                      <div className={styles.quantity}>
+                        <button type="button" aria-label={`Quitar una unidad de ${product.name}`}
+                          disabled={!Number.isInteger(quantity) || quantity <= 0}
+                          onClick={(event) => adjustQuantity(event.currentTarget.form, inputName, -1)}
+                        >
+                          −
+                        </button>
+                        <input type="number" id={inputName} name={inputName} min="0" step="1"
+                          inputMode="numeric" defaultValue="0"
+                          aria-describedby={productError ? 'products-error' : undefined}
+                        />
+                        <button type="button" aria-label={`Añadir una unidad de ${product.name}`}
+                          onClick={(event) => adjustQuantity(event.currentTarget.form, inputName, 1)}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          ))}
+          <div className={`${styles.field} ${styles.details}`}>
+            <label htmlFor="notes">Notas <small>Opcional</small></label>
+            <textarea id="notes" name="notes" rows="2" />
+          </div>
+          <label className={styles.extra}>
+            <input type="checkbox" id="extra" name="extra" aria-describedby="extra-hint" />
+            Pedido extra
+          </label>
+          <p className={styles.hint} id="extra-hint">Si el pedido extra incluye pollo, se comprueba la previsión de la fecha de recogida.</p>
+        </section>
+      </div>
+      <div className={styles.actions}>
+        {saveError && <p className={styles.notice} role="alert">{saveError}</p>}
+        <div className={styles.notice} role="status">{saveConfirmation}</div>
+        <button className={styles.primary} type="submit">Guardar pedido</button>
+      </div>
+    </form>
   )
 }
 

@@ -4,9 +4,21 @@ import OrderForm from './components/OrderForm';
 import OrderList from './components/OrderList';
 import DailyProductCounts from './components/DailyProductCounts';
 import { calculateChickenQuantity } from './utils/productQuantities';
-import { Route, Routes, Link, NavLink } from 'react-router';
+import { Route, Routes, NavLink } from 'react-router';
 
 let nextOrderId = 1
+
+function AppScreen({ eyebrow, title, children }) {
+  return (
+    <section className="app-screen" aria-labelledby="app-screen-title">
+      <header className="app-screen-heading">
+        <p className="app-screen-eyebrow">{eyebrow}</p>
+        <h1 id="app-screen-title">{title}</h1>
+      </header>
+      <div className="app-screen-body">{children}</div>
+    </section>
+  )
+}
 
 function App() {
 
@@ -87,40 +99,69 @@ function App() {
   }
 
   return (
-    <main className='app'>
-      <header className='app-header'>
-        <h1>OrderGo</h1>
-        <p>Gestión rápida de pedidos</p>
+    <div className='app-layout'>
+      <header className="app-header">
+        <div className="app-wordmark">
+          <span className="app-mark" aria-hidden="true">O</span>
+          <strong>OrderGo</strong>
+        </div>
+        <small>TOT A L'AST</small>
       </header>
 
-      <nav aria-label="Navegación principal">
-        <NavLink to="/" end>Pedidos</NavLink>{' '}
-        <NavLink to="/resumen">Resumen</NavLink>
-      </nav>
+      <main>
+        <Routes>
+          <Route path="/" element={
+            <AppScreen key="orders" eyebrow="Recogidas" title="Pedidos">
+              <OrderList
+                orders={orders}
+                onToggleStatus={handleToggleStatus}
+              />
+            </AppScreen>
+          } />
 
-      <Link to="/pedidos/nuevo">Nuevo pedido</Link>
+          <Route path="/pedidos/nuevo" element={
+            <AppScreen key="new-order" eyebrow="Toma de pedidos" title="Nuevo pedido">
+              <OrderForm onCreateOrder={handleCreateOrder} />
+            </AppScreen>
+          } />
 
-      <Routes>
-        <Route path="/" element=
-          {<OrderList
-            orders={orders}
-            onToggleStatus={handleToggleStatus}
-          />} />
+          <Route path="/resumen" element={
+            <AppScreen key="summary" eyebrow="Planificación" title="Resumen">
+              <DailyProductCounts
+                orders={orders}
+                extrasByDate={extrasByDate}
+                onSaveExtras={handleSaveExtras}
+                onDeleteExtras={handleResetExtras}
+              />
+            </AppScreen>
+          } />
+        </Routes>
+      </main>
 
-        <Route path="/pedidos/nuevo" element=
-          {<OrderForm
-            onCreateOrder={handleCreateOrder}
-          />} />
-
-        <Route path="/resumen" element=
-          {<DailyProductCounts
-            orders={orders}
-            extrasByDate={extrasByDate}
-            onSaveExtras={handleSaveExtras}
-            onDeleteExtras={handleResetExtras}
-          />} />
-      </Routes>
-    </main>
+      <footer className="app-footer">
+        <nav className="app-nav" aria-label="Navegación principal">
+          <NavLink to="/pedidos/nuevo">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Nuevo pedido
+          </NavLink>
+          <NavLink to="/" end>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="5" y="4" width="14" height="16" rx="2" />
+              <path d="M8 9h8m-8 4h8m-8 4h5" />
+            </svg>
+            Pedidos
+          </NavLink>
+          <NavLink to="/resumen">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 20h16M7 16v-5m5 5V5m5 11V8" />
+            </svg>
+            Resumen
+          </NavLink>
+        </nav>
+      </footer>
+    </div>
   )
 }
 

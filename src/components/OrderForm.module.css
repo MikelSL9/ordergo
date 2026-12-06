@@ -1,0 +1,234 @@
+.form {
+  display: grid;
+  color-scheme: dark;
+}
+
+.fields {
+  min-width: 0;
+}
+
+.band {
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--text);
+}
+
+.band h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  color: var(--text-h);
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+.index {
+  color: var(--text);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.fieldGroup,
+.field,
+.shortcuts,
+.dateTime,
+.catalog {
+  display: grid;
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.field {
+  gap: 0.25rem;
+  align-content: start;
+}
+
+.field label,
+.product label,
+.extra {
+  color: var(--text-h);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.form :where(button, input:not([type='checkbox']), textarea) {
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--text);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+}
+
+.form :where(input:not([type='checkbox']), textarea) {
+  width: 100%;
+  padding: 0.375rem 0.625rem;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.form button {
+  padding: 0.375rem 0.625rem;
+  cursor: pointer;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.form :focus-visible {
+  outline: 2px solid var(--text-h);
+  outline-offset: 2px;
+}
+
+.form input[aria-invalid='true'] {
+  border-style: dashed;
+  border-color: var(--text-h);
+}
+
+.shortcuts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dateTime,
+.catalog {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}
+
+.dateTime {
+  margin-top: 0.625rem;
+}
+
+.category + .category,
+.details {
+  margin-top: 1rem;
+}
+
+.category h3 {
+  margin: 0 0 0.5rem;
+  color: var(--text-h);
+  font-size: 1rem;
+}
+
+.product {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--text);
+  border-radius: 0.75rem;
+}
+
+.product[data-selected] {
+  border-color: var(--text-h);
+}
+
+.quantity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.25rem;
+}
+
+.quantity button {
+  min-width: 2.75rem;
+  padding: 0.25rem;
+  font-size: 1.125rem;
+}
+
+.quantity button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.quantity input[type='number'] {
+  appearance: textfield;
+  padding-inline: 0.125rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.quantity input::-webkit-inner-spin-button,
+.quantity input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.extra {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.extra input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--text-h);
+}
+
+.details small,
+.hint {
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.hint {
+  margin: 0;
+}
+
+.error {
+  margin: 0 0 0.5rem;
+  padding-inline-start: 0.5rem;
+  color: var(--text-h);
+  font-size: 0.875rem;
+}
+
+.actions {
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--text);
+  background: var(--bg);
+}
+
+.notice:not(:empty) {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--text);
+  border-radius: 0.5rem;
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+.form .primary,
+.form button[aria-pressed='true'],
+.product[data-selected] button:not(:disabled) {
+  border-color: var(--text-h);
+  background: var(--text-h);
+  color: var(--bg);
+}
+
+.form .primary {
+  width: 100%;
+  font-weight: 750;
+}
+
+/* Dock the action in its own row, not over the fields or the app navigation. */
+@media (min-height: 30rem) {
+  .form {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .fields {
+    overflow: auto;
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
+    scroll-padding-block: 0.5rem;
+  }
+}

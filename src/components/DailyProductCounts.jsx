@@ -69,63 +69,70 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras
   }
 
   return (
-    <>
-      <section className="daily-counts-list">
-        <label htmlFor="selectedDate">Selecciona una fecha:</label>
-        <input
-          type="date"
-          id='selectedDate'
-          name='selectedDate'
-          value={selectedDate}
-          onChange={(event) => {
-            setSelectedDate(event.target.value)
-            setIsEditingExtras(false)
-            setExtrasError('')
-          }
-          }
-        />
+    <section className="daily-counts-list">
+      <label htmlFor="selectedDate">Selecciona una fecha:</label>
+      <input
+        type="date"
+        id='selectedDate'
+        name='selectedDate'
+        value={selectedDate}
+        onChange={(event) => {
+          setSelectedDate(event.target.value)
+          setIsEditingExtras(false)
+          setExtrasError('')
+        }
+        }
+      />
 
-        {selectedDate && (
-          <>
-            <p>La fecha seleccionada es: {selectedDate}</p>
+      {selectedDate && (
+        <>
+          <section className="daily-counts-panel" aria-labelledby="daily-orders-title">
+            <h2 id="daily-orders-title">Resumen de pedidos</h2>
+            <dl>
+              <div><dt>Total de pedidos</dt><dd>{dailyOrders.length}</dd></div>
+              <div><dt>Costillares</dt><dd>{calculateProductQuantity(dailyOrders, 'costillar')}</dd></div>
+              <div><dt>Conejos</dt><dd>{calculateProductQuantity(dailyOrders, 'conejo')}</dd></div>
+            </dl>
+            <h3>Pedidos extra</h3>
+            <dl>
+              <div><dt>Total de pedidos extra</dt><dd>{extraDailyOrders.length}</dd></div>
+            </dl>
+          </section>
 
-            <h2>Resumen de pedidos</h2>
-            <p>Total de pedidos: {dailyOrders.length} </p>
-            <p>Medios pollos: {calculateProductQuantity(dailyOrders, 'medio-pollo')}</p>
-            <p>Costillares: {calculateProductQuantity(dailyOrders, 'costillar')}</p>
-            <p>Conejos: {calculateProductQuantity(dailyOrders, 'conejo')}</p>
-
-            <h2>Pedidos extra</h2>
-            <p>Total de pedidos extra: {extraDailyOrders.length}</p>
-
-            <h2>Resumen de pollos</h2>
-
-            <p>Reservados: <strong>{reservedChickenQuantity}</strong></p>
-            <p>Extras pedidos: <strong>{extraChickenQuantity}</strong></p>
-            <p>Extras previstos: <strong>{isExtrasConfigured ? extrasByDate[selectedDate] : 'Sin configurar'}</strong></p>
-            <p>Extras disponibles: <strong>{isExtrasConfigured ? extrasByDate[selectedDate] - extraChickenQuantity : 'Sin configurar'}</strong></p>
+          <section className="daily-counts-panel" aria-labelledby="daily-chickens-title">
+            <h2 id="daily-chickens-title">Resumen de pollos</h2>
+            <dl>
+              <div><dt>Reservados</dt><dd><strong>{reservedChickenQuantity}</strong></dd></div>
+              <div><dt>Extras pedidos</dt><dd><strong>{extraChickenQuantity}</strong></dd></div>
+              <div><dt>Extras previstos</dt><dd><strong>{isExtrasConfigured ? extrasByDate[selectedDate] : 'Sin configurar'}</strong></dd></div>
+              <div><dt>Extras disponibles</dt><dd><strong>{isExtrasConfigured ? extrasByDate[selectedDate] - extraChickenQuantity : 'Sin configurar'}</strong></dd></div>
+            </dl>
 
             {isEditingExtras ? (
               <form onSubmit={handleSaveExtras} noValidate>
-                <label htmlFor="preparedExtrasInput">Extras previstos</label>
-                <input
-                  type="number"
-                  id="preparedExtrasInput"
-                  name="preparedExtrasInput"
-                  min="0"
-                  step="1"
-                  defaultValue={isExtrasConfigured ? extrasByDate[selectedDate] : 0}
-                  aria-invalid={Boolean(extrasError)}
-                  aria-describedby={extrasError ? 'preparedExtrasError' : undefined}
-                />
-                {extrasError && <p id="preparedExtrasError" className="form-error" role="alert">{extrasError}</p>}
-                <button type="submit">Guardar</button>
-                <button type="button" onClick={handleCancelExtrasEditor}>
-                  Cancelar
-                </button>
+                <div className="daily-counts-field">
+                  <label htmlFor="preparedExtrasInput">Extras previstos</label>
+                  <input
+                    type="number"
+                    id="preparedExtrasInput"
+                    name="preparedExtrasInput"
+                    min="0"
+                    step="1"
+                    defaultValue={isExtrasConfigured ? extrasByDate[selectedDate] : 0}
+                    aria-invalid={Boolean(extrasError)}
+                    aria-describedby={extrasError ? 'preparedExtrasError' : undefined}
+                  />
+                  {extrasError && <p id="preparedExtrasError" className="form-error" role="alert">{extrasError}</p>}
+                </div>
+                <div className="daily-counts-actions">
+                  <button type="submit">Guardar</button>
+                  <button type="button" onClick={handleCancelExtrasEditor}>
+                    Cancelar
+                  </button>
+                </div>
               </form>
             ) : (
-              <>
+              <div className="daily-counts-actions">
                 <button type="button" onClick={handleOpenExtrasEditor}>
                   {isExtrasConfigured ? 'Editar extras' : 'Configurar extras'}
                 </button>
@@ -134,12 +141,13 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras
                     Restablecer
                   </button>
                 }
-              </>
+              </div>
             )}
-          </>)}
-      </section>
+          </section>
+        </>)}
+    </section>
 
-    </>
+
 
   )
 }
