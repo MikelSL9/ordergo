@@ -1,11 +1,19 @@
 :root {
-  --text: #9ca3af;
-  --text-h: #f3f4f6;
-  --bg: #16171d;
+  --bg: #f8f3ec;
+  --surface: #fff;
+  --text-h: #202124;
+  --text: #55565d;
+  --divider: #dddde1;
+  --control: #74747c;
+  --action: #a52210;
+  --action-hover: #871a0d;
+  --tint: #f8e2d9;
+  --focus: #77180d;
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
 
   font: 1rem/145% var(--sans);
   letter-spacing: 0.18px;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;

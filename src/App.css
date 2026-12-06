@@ -7,7 +7,6 @@
   height: 100dvh;
   grid-template-rows: auto minmax(0, 1fr) auto;
   background-color: var(--bg);
-  color-scheme: dark;
 }
 
 .app-layout > main {
@@ -20,7 +19,8 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--text);
+  border-bottom: 1px solid var(--divider);
+  background-color: var(--surface);
 }
 
 .app-wordmark {
@@ -37,8 +37,8 @@
   min-width: 2rem;
   height: 2rem;
   border-radius: 0.5rem;
-  background-color: var(--text-h);
-  color: var(--bg);
+  background-color: var(--action);
+  color: var(--surface);
   font-weight: 750;
 }
 
@@ -84,8 +84,8 @@
 }
 
 .app-footer {
-  border-top: 1px solid var(--text);
-  background-color: var(--bg);
+  border-top: 1px solid var(--divider);
+  background-color: var(--surface);
   padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
 }
 
@@ -113,18 +113,20 @@
 }
 
 .app-nav > a[aria-current="page"] {
-  border-color: var(--text-h);
+  border-color: var(--action);
+  background-color: var(--tint);
+  color: var(--action);
   font-weight: 750;
 }
 
 @media (hover: hover) {
   .app-nav > a:hover {
-    background-color: color-mix(in srgb, var(--bg), var(--text-h) 14%);
+    background-color: var(--tint);
   }
 }
 
 .app-nav > a:focus-visible {
-  outline: 2px solid var(--text-h);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -136,7 +138,7 @@
 }
 
 span {
-  color: red;
+  color: var(--action);
   font-size: 1rem;
 }
 
@@ -185,9 +187,9 @@ span {
   min-width: 0;
   min-height: 2.75rem;
   padding: 0.375rem 0.625rem;
-  border: 1px solid var(--text);
+  border: 1px solid var(--control);
   border-radius: 0.5rem;
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text-h);
   font: inherit;
 }
@@ -203,15 +205,16 @@ span {
 }
 
 :is(.orders-list, .daily-counts-list) :focus-visible {
-  outline: 2px solid var(--text-h);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
 .orders-list .order-card,
 .daily-counts-list .daily-counts-panel {
   padding: 0.75rem;
-  border: 1px solid var(--text);
+  border: 1px solid var(--divider);
   border-radius: 0.75rem;
+  background: var(--surface);
 }
 
 .orders-list .order-card + .order-card,
@@ -304,21 +307,28 @@ span {
 }
 
 .daily-counts-list button[type="submit"] {
-  border-color: var(--text-h);
-  background: var(--text-h);
-  color: var(--bg);
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--surface);
   font-weight: 750;
+}
+
+@media (hover: hover) {
+  .daily-counts-list button[type="submit"]:hover {
+    border-color: var(--action-hover);
+    background: var(--action-hover);
+  }
 }
 
 .daily-counts-list input[aria-invalid="true"] {
   border-style: dashed;
-  border-color: var(--text-h);
+  border-color: var(--action);
 }
 
 .daily-counts-list .form-error {
   padding-inline-start: 0.5rem;
-  border-inline-start: 2px solid var(--text-h);
-  color: var(--text-h);
+  border-inline-start: 2px solid var(--action);
+  color: var(--action);
   font-size: 0.875rem;
 }
 
