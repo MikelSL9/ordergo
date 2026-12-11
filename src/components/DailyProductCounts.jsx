@@ -4,7 +4,14 @@ import { calculateChickenQuantity, calculateProductQuantity } from '../utils/pro
 function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras }) {
 
 
-  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  });
+
   const [isEditingExtras, setIsEditingExtras] = useState(false)
   const [extrasError, setExtrasError] = useState('')
 
