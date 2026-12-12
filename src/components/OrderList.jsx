@@ -1,15 +1,7 @@
 import OrderItem from './OrderItem';
-import { useState } from 'react';
 
-function OrderList({ orders, onToggleStatus }) {
+function OrderList({ orders, onToggleStatus, selectedDate, setSelectedDate }) {
 
-  const [selectedDate, setSelectedDate] = useState(() => {
-    const today = new Date();
-    const year = String(today.getFullYear()).padStart(4, '0');
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  });
 
   const ordersForDate = orders.filter((order) => order.pickupDate === selectedDate);
 

@@ -23,6 +23,15 @@ function AppScreen({ eyebrow, title, children }) {
 function App() {
 
   const [orders, setOrders] = useState([])
+
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  });
+
   // Previsión de pollos extra por fecha: fecha → cantidad prevista.
   const [extrasByDate, setExtrasByDate] = useState({})
 
@@ -115,6 +124,8 @@ function App() {
               <OrderList
                 orders={orders}
                 onToggleStatus={handleToggleStatus}
+                selectedDate={selectedDate}
+                setSelectedDate={setSelectedDate}
               />
             </AppScreen>
           } />
@@ -132,6 +143,8 @@ function App() {
                 extrasByDate={extrasByDate}
                 onSaveExtras={handleSaveExtras}
                 onDeleteExtras={handleResetExtras}
+                selectedDate={selectedDate}
+                setSelectedDate={setSelectedDate}
               />
             </AppScreen>
           } />
