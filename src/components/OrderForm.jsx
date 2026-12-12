@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { PRODUCT_CATALOG } from '../data/productCatalog';
+import { PRODUCT_CATALOG, CATEGORY_LABELS } from '../data/productCatalog';
 import styles from './OrderForm.module.css';
 
-const categoryLabels = { carnes: 'Carnes', patatas: 'Patatas', croquetas: 'Croquetas' }
 const productGroups = new Map()
 for (const product of PRODUCT_CATALOG) {
   if (!productGroups.has(product.category)) productGroups.set(product.category, [])
@@ -17,7 +16,7 @@ const dateShortcuts = [
 function getLocalDate(offset) {
   const date = new Date()
   date.setDate(date.getDate() + offset)
-  const year = String(date.getFullYear()).padStart(4, '0')
+  const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
@@ -192,7 +191,7 @@ function OrderForm({ onCreateOrder }) {
           {productError && <p className={styles.error} id="products-error">{productError}</p>}
           {[...productGroups].map(([category, products]) => (
             <section className={styles.category} key={category} aria-labelledby={`category-${category}`}>
-              <h3 id={`category-${category}`}>{categoryLabels[category] ?? category}</h3>
+              <h3 id={`category-${category}`}>{CATEGORY_LABELS[category] ?? category}</h3>
               <div className={styles.catalog}>
                 {products.map((product) => {
                   const inputName = `quantity-${product.id}`

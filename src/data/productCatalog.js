@@ -1,3 +1,5 @@
+export const CATEGORY_LABELS = { carnes: 'Carnes', patatas: 'Patatas', croquetas: 'Croquetas' }
+
 export const PRODUCT_CATALOG = [
   {
     id: 'pollo-entero',
