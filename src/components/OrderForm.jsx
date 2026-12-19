@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { PRODUCT_CATALOG, CATEGORY_LABELS } from '../data/productCatalog';
 import styles from './OrderForm.module.css';
 
@@ -22,7 +23,11 @@ function getLocalDate(offset) {
   return `${year}-${month}-${day}`
 }
 
-function OrderForm({ onCreateOrder }) {
+function OrderForm({ onSaveOrder, initialOrder }) {
+
+  const initialQuantityValues = initialOrder
+    ? Object.fromEntries(initialOrder.products.map(({ productId, quantity }) => [`quantity-${productId}`, quantity]))
+    : {}
 
   const [errors, setErrors] = useState({
     name: false,
@@ -35,8 +40,8 @@ function OrderForm({ onCreateOrder }) {
   const [saveError, setSaveError] = useState('')
   const [saveConfirmation, setSaveConfirmation] = useState('')
   // Keep the native inputs as the source of truth for submission and reset.
-  const [pickupDate, setPickupDate] = useState('')
-  const [quantityValues, setQuantityValues] = useState({})
+  const [pickupDate, setPickupDate] = useState(initialOrder?.pickupDate ?? '')
+  const [quantityValues, setQuantityValues] = useState(initialQuantityValues)
 
   const updateInputFeedback = (input) => {
     setSaveConfirmation('')
@@ -115,12 +120,14 @@ function OrderForm({ onCreateOrder }) {
       notes: trimmedNotes
     }
 
-    const { saved, message } = onCreateOrder(orderData)
+    const { saved, message } = onSaveOrder(orderData)
 
     if (!saved) {
       setSaveError(message)
       return
     }
+
+    if (initialOrder) return
 
     form.reset()
     setPickupDate('')
@@ -139,6 +146,7 @@ function OrderForm({ onCreateOrder }) {
             <div className={styles.field}>
               <label htmlFor="name">Nombre completo</label>
               <input type="text" id="name" name="name" required
+                defaultValue={initialOrder?.customerName}
                 aria-invalid={errors.name || undefined}
                 aria-describedby={errors.name ? 'name-error' : undefined}
               />
@@ -147,6 +155,7 @@ function OrderForm({ onCreateOrder }) {
             <div className={styles.field}>
               <label htmlFor="phone">Teléfono</label>
               <input type="tel" id="phone" name="phone" required
+                defaultValue={initialOrder?.customerPhone}
                 aria-invalid={errors.phone || undefined}
                 aria-describedby={errors.phone ? 'phone-error' : undefined}
               />
@@ -170,6 +179,7 @@ function OrderForm({ onCreateOrder }) {
             <div className={styles.field}>
               <label htmlFor="pickupDate">Fecha</label>
               <input type="date" id="pickupDate" name="pickupDate" required
+                defaultValue={initialOrder?.pickupDate}
                 aria-invalid={errors.pickupDate || undefined}
                 aria-describedby={errors.pickupDate ? 'pickup-date-error' : undefined}
               />
@@ -178,6 +188,7 @@ function OrderForm({ onCreateOrder }) {
             <div className={styles.field}>
               <label htmlFor="pickupTime">Hora</label>
               <input type="time" id="pickupTime" name="pickupTime" required
+                defaultValue={initialOrder?.pickupTime}
                 aria-invalid={errors.pickupTime || undefined}
                 aria-describedby={errors.pickupTime ? 'pickup-time-error' : undefined}
               />
@@ -207,7 +218,7 @@ function OrderForm({ onCreateOrder }) {
                           −
                         </button>
                         <input type="number" id={inputName} name={inputName} min="0" step="1"
-                          inputMode="numeric" defaultValue="0"
+                          inputMode="numeric" defaultValue={initialQuantityValues[inputName] ?? 0}
                           aria-describedby={productError ? 'products-error' : undefined}
                         />
                         <button type="button" aria-label={`Añadir una unidad de ${product.name}`}
@@ -224,10 +235,10 @@ function OrderForm({ onCreateOrder }) {
           ))}
           <div className={`${styles.field} ${styles.details}`}>
             <label htmlFor="notes">Notas <small>Opcional</small></label>
-            <textarea id="notes" name="notes" rows="2" />
+            <textarea id="notes" name="notes" rows="2" defaultValue={initialOrder?.notes} />
           </div>
           <label className={styles.extra}>
-            <input type="checkbox" id="extra" name="extra" aria-describedby="extra-hint" />
+            <input type="checkbox" id="extra" name="extra" aria-describedby="extra-hint" defaultChecked={initialOrder?.isExtra} />
             Pedido extra
           </label>
           <p className={styles.hint} id="extra-hint">Si el pedido extra incluye pollo, se comprueba la previsión de la fecha de recogida.</p>
@@ -236,7 +247,12 @@ function OrderForm({ onCreateOrder }) {
       <div className={styles.actions}>
         {saveError && <p className={styles.notice} role="alert">{saveError}</p>}
         <div className={styles.notice} role="status">{saveConfirmation}</div>
-        <button className={styles.primary} type="submit">Guardar pedido</button>
+        <div className={styles.actionButtons}>
+          <button className={styles.primary} type="submit">
+            {initialOrder ? 'Guardar cambios' : 'Guardar pedido'}
+          </button>
+          {initialOrder && <Link className={styles.cancel} to="/">Cancelar</Link>}
+        </div>
       </div>
     </form>
   )

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import './App.css'
 import OrderForm from './components/OrderForm';
+import EditOrder from './components/EditOrder';
 import OrderList from './components/OrderList';
 import DailyProductCounts from './components/DailyProductCounts';
 import { calculateChickenQuantity } from './utils/productQuantities';
@@ -35,28 +36,35 @@ function App() {
   // Previsión de pollos extra por fecha: fecha → cantidad prevista.
   const [extrasByDate, setExtrasByDate] = useState({})
 
-  const getOrderedExtraChickenForDate = (date) => {
-    const sameDateExtras = orders.filter((order) => order.isExtra && order.pickupDate === date)
+  const getOrderedExtraChickenForDate = (date, excludedOrderId) => {
+    const sameDateExtras = orders.filter((order) =>
+      order.isExtra && order.pickupDate === date && order.id !== excludedOrderId
+    )
     return calculateChickenQuantity(sameDateExtras)
   }
 
-  const handleCreateOrder = (orderData) => {
+  const getExtraChickenError = (orderData, excludedOrderId) => {
     const requestedExtraChicken = orderData.isExtra ? calculateChickenQuantity([orderData]) : 0
 
     if (requestedExtraChicken > 0) {
       const { pickupDate } = orderData
 
       if (!Object.hasOwn(extrasByDate, pickupDate)) {
-        return { saved: false, message: 'Configura los pollos extra para esta fecha antes de guardar el pedido' }
+        return 'Configura los pollos extra para esta fecha antes de guardar el pedido'
       }
 
       const plannedExtraChicken = extrasByDate[pickupDate]
-      const availableExtraChicken = plannedExtraChicken - getOrderedExtraChickenForDate(pickupDate)
+      const availableExtraChicken = plannedExtraChicken - getOrderedExtraChickenForDate(pickupDate, excludedOrderId)
 
       if (requestedExtraChicken > availableExtraChicken) {
-        return { saved: false, message: 'No quedan suficientes pollos extra para este pedido' }
+        return 'No quedan suficientes pollos extra para este pedido'
       }
     }
+  }
+
+  const handleCreateOrder = (orderData) => {
+    const message = getExtraChickenError(orderData)
+    if (message) return { saved: false, message }
 
     const newOrder = {
       id: nextOrderId,
@@ -66,6 +74,17 @@ function App() {
 
     setOrders((currentOrders) => [...currentOrders, newOrder])
     nextOrderId++;
+    return { saved: true }
+  }
+
+  const handleUpdateOrder = (orderId, orderData) => {
+    const message = getExtraChickenError(orderData, orderId)
+    if (message) return { saved: false, message }
+
+    setOrders((currentOrders) => currentOrders.map((order) => (
+      order.id === orderId ? { ...order, ...orderData, id: order.id, status: order.status } : order
+    )))
+    setSelectedDate(orderData.pickupDate)
     return { saved: true }
   }
 
@@ -132,7 +151,7 @@ function App() {
 
           <Route path="/pedidos/nuevo" element={
             <AppScreen key="new-order" eyebrow="Toma de pedidos" title="Nuevo pedido">
-              <OrderForm onCreateOrder={handleCreateOrder} />
+              <OrderForm onSaveOrder={handleCreateOrder} />
             </AppScreen>
           } />
 
@@ -148,7 +167,13 @@ function App() {
               />
             </AppScreen>
           } />
+          <Route path='/pedidos/:orderId/editar' element={
+            <AppScreen key="edit-order" eyebrow="Gestión de pedidos" title="Editar pedido">
+              <EditOrder orders={orders} onUpdateOrder={handleUpdateOrder} />
+            </AppScreen>
+          } />
         </Routes>
+
       </main>
 
       <footer className="app-footer">

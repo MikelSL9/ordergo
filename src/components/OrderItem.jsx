@@ -1,8 +1,10 @@
+import { Link } from 'react-router';
 import { PRODUCT_CATALOG } from '../data/productCatalog';
 
 function OrderItem({ order, onToggleStatus }) {
 
-  const statusLabel = order.status === 'pending' ? 'Pendiente' : 'Entregado'
+  const isPending = order.status === 'pending'
+  const statusLabel = isPending ? 'Pendiente' : 'Entregado'
 
   const handleStatusClick = () => {
     onToggleStatus(order.id)
@@ -48,6 +50,9 @@ function OrderItem({ order, onToggleStatus }) {
         >
           {statusLabel}
         </button>
+        {isPending && (
+          <Link to={`/pedidos/${order.id}/editar`}>Editar</Link>
+        )}
       </div>
     </article>
   )
