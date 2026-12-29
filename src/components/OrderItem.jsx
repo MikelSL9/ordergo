@@ -1,60 +1,74 @@
 import { Link } from 'react-router';
 import { PRODUCT_CATALOG } from '../data/productCatalog';
+import styles from './OrderItem.module.css';
+
+function CardIcon({ path }) {
+  return (
+    <svg className={styles.icon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d={path} />
+    </svg>
+  )
+}
 
 function OrderItem({ order, onToggleStatus }) {
-
   const isPending = order.status === 'pending'
-  const statusLabel = isPending ? 'Pendiente' : 'Entregado'
-
-  const handleStatusClick = () => {
-    onToggleStatus(order.id)
-  }
+  const displayId = String(order.id).padStart(3, '0')
+  const dialNumber = order.customerPhone.replace(/[\s().-]/g, '')
 
   return (
-    <article className='order-card'>
-      <header className="order-card-header">
-        <h3>Pedido {order.id}</h3>
-        {order.isExtra && <p>Pedido Extra</p>}
-        <time dateTime={`${order.pickupDate}T${order.pickupTime}`}>
-          {order.pickupDate} · {order.pickupTime}
-        </time>
-      </header>
+    <details className={styles.card} name="recogidas">
+      <summary className={styles.summary}>
+        <span className={styles.identity}>
+          <span className={styles.metadata}><span className={styles.srOnly}>Pedido </span>#{displayId}</span>
+          <strong className={styles.customer}>{order.customerName}</strong>
+          <span className={styles.pickupTime}>
+            <CardIcon path="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2" />
+            <span className={styles.srOnly}>Hora de recogida:</span>
+            <time dateTime={order.pickupTime}>{order.pickupTime}</time>
+          </span>
+          {order.isExtra && <span className={styles.metadata}>Pedido Extra</span>}
+        </span>
+        <span className={styles.badge} data-status={order.status}>
+          {!isPending && <CardIcon path="m5 12 4 4L19 6" />}
+          {isPending ? 'Pendiente' : 'Entregado'}
+        </span>
+        <CardIcon path="m6 9 6 6 6-6" />
+      </summary>
 
-      <div className="order-card-customer">
-        <p>
-          <strong>{order.customerName}</strong>
-        </p>
-        <a href={`tel:${order.customerPhone}`}>
+      <div className={styles.content}>
+        <a className={styles.phone} href={`tel:${dialNumber}`} aria-label={`Llamar a ${order.customerName}: ${order.customerPhone}`}>
+          <CardIcon path="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-1.6-2 2a13 13 0 0 1-6.4-6.4l2-2L7 3Z" />
           {order.customerPhone}
         </a>
+        <div>
+          <h2 className={styles.productHeading}>Productos</h2>
+          <dl>
+            {order.products.map(({ productId, quantity }) => (
+              <div className={styles.product} key={productId}>
+                <dt>{PRODUCT_CATALOG.find((product) => product.id === productId).name}</dt>
+                <dd>×{quantity}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        {order.notes && <p><strong className={styles.noteLabel}>Nota:</strong> {order.notes}</p>}
+        <div className={styles.actions}>
+          {isPending && (
+            <Link className={styles.button} to={`/pedidos/${order.id}/editar`}>
+              <CardIcon path="m14 6 4 4M4 20l5-1 11-11a1.4 1.4 0 0 0 0-2l-2-2a1.4 1.4 0 0 0-2 0L5 15l-1 5Z" />
+              Editar
+            </Link>
+          )}
+          <button type="button" className={`${styles.button} ${styles.primary}`} onClick={() => onToggleStatus(order.id)}>
+            {isPending ? 'Marcar entregado' : 'Marcar pendiente'}
+          </button>
+          <button type="button" className={styles.button} disabled>
+            <CardIcon path="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" />
+            Eliminar
+          </button>
+        </div>
       </div>
-
-      <ul>
-        {order.products.map((product) => {
-          const catalogProduct = PRODUCT_CATALOG.find(
-            (catalogProduct) => catalogProduct.id === product.productId
-          )
-          return (
-            <li key={product.productId}>
-              {catalogProduct.name}: {product.quantity}
-            </li>
-          )
-        })}
-      </ul>
-      <p>{order.notes}</p>
-      <div className="order-card-status">
-        <button
-          type='button'
-          className={`order-status-button order-status-button--${order.status}`}
-          onClick={handleStatusClick}
-        >
-          {statusLabel}
-        </button>
-        {isPending && (
-          <Link to={`/pedidos/${order.id}/editar`}>Editar</Link>
-        )}
-      </div>
-    </article>
+    </details>
   )
 }
 

@@ -1,0 +1,75 @@
+.fields, .field, .results { display: grid; }
+.fields { gap: 0.5rem; }
+.field { gap: 0.25rem; }
+.field > .label { color: var(--text-h); font-size: 0.875rem; font-weight: 650; }
+
+.searchField { position: relative; }
+
+
+.searchField { display: flex; gap: 0.45rem; }
+.searchField svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.searchField > svg {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.searchField > input { padding-inline-start: 2.25rem; }
+.searchField > input::placeholder { color: var(--text); opacity: 0.6; }
+.searchField > .clearSearch { display: grid; place-items: center; flex:  0 0 2.75rem; }
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.filters > button, .empty > button {
+  padding-inline: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.filters > button[aria-pressed='true'] {
+  border-color: var(--action);
+  background: var(--tint);
+  color: var(--action);
+  font-weight: 750;
+}
+
+@media (hover: hover) {
+  .clearSearch:hover, .filters > button:hover, .empty > button:hover { background: var(--tint); }
+}
+
+.results { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin-top: 1rem; }
+.empty {
+  padding: 1rem;
+  border: 1px solid var(--divider);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.empty > h2 { color: var(--text-h); font-size: 1.125rem; line-height: 1.25; }
+.empty > :not(:first-child) { margin-top: 0.5rem; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

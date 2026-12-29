@@ -209,7 +209,6 @@ span {
   outline-offset: 3px;
 }
 
-.orders-list .order-card,
 .daily-counts-list .daily-counts-panel {
   padding: 0.75rem;
   border: 1px solid var(--divider);
@@ -217,53 +216,24 @@ span {
   background: var(--surface);
 }
 
-.orders-list .order-card + .order-card,
 .daily-counts-list .daily-counts-panel + .daily-counts-panel {
   margin-top: 0.75rem;
 }
 
-.orders-list .order-card-header,
 .daily-counts-list .daily-counts-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.5rem;
-}
-
-.orders-list .order-card-header {
-  align-items: baseline;
-}
-
-.orders-list .order-card-header time {
-  flex-basis: 100%;
-}
-
-.orders-list .order-card-customer,
-.daily-counts-list .daily-counts-actions {
   margin-top: 0.5rem;
 }
 
-.orders-list .order-card :where(h3, strong, a),
 .daily-counts-list :where(h2, h3, dd) {
   color: var(--text-h);
 }
 
-.orders-list .order-card-header h3,
 .daily-counts-list .daily-counts-panel h2 {
   font-size: 1.125rem;
   line-height: 1.25;
-}
-
-.orders-list .order-card-customer a {
-  text-underline-offset: 0.2em;
-}
-
-.orders-list .order-card ul {
-  margin-block: 0.75rem;
-  padding-inline-start: 1.25rem;
-}
-
-.orders-list .order-card-status {
-  margin-top: 0.5rem;
 }
 
 .daily-counts-list > p,
