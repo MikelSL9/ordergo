@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { orderReference } from '../utils/orderReference';
 import OrderItem from './OrderItem';
 import styles from './OrderList.module.css';
 
@@ -8,9 +9,14 @@ const statusFilters = [
   ['delivered', 'Entregados'],
 ];
 
-const normalize = (value) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+function normalize(value) {
+  return value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+}
+
 const digits = (value) => value.replace(/\D/g, '');
-const orderReference = (id) => `#${String(id).padStart(3, '0')}`;
 
 function OrderList({ orders, onToggleStatus, selectedDate, setSelectedDate }) {
   const [search, setSearch] = useState('');
@@ -43,11 +49,18 @@ function OrderList({ orders, onToggleStatus, selectedDate, setSelectedDate }) {
   });
 
   const hasOrders = ordersForDate.length > 0;
-  const [emptyHeading, emptyCopy] = !selectedDate
-    ? ['Selecciona una fecha']
-    : hasOrders
-      ? ['No hay coincidencias', 'Prueba otra búsqueda o quita los filtros de esta fecha.']
-      : ['No hay pedidos para esta fecha', 'Elige otra fecha de recogida.'];
+  let emptyHeading;
+  let emptyCopy;
+  if (!selectedDate) {
+    emptyHeading = 'Selecciona una fecha';
+  } else if (hasOrders) {
+    emptyHeading = 'No hay coincidencias';
+    emptyCopy = 'Prueba otra búsqueda o quita los filtros de esta fecha.';
+  } else {
+    emptyHeading = 'No hay pedidos para esta fecha';
+    emptyCopy = 'Elige otra fecha de recogida.';
+  }
+
   const emptyUpdate = filteredOrders.length === 0
     ? `${emptyHeading}.${emptyCopy ? ` ${emptyCopy}` : ''}`
     : '';
@@ -80,7 +93,10 @@ function OrderList({ orders, onToggleStatus, selectedDate, setSelectedDate }) {
     const disappears = filter !== 'all';
     if (disappears) activeFilter.current.focus();
     onToggleStatus(orderId);
-    setStatusUpdate(`Pedido ${orderReference(orderId)} marcado como ${pending ? 'pendiente' : 'entregado'}.${disappears ? ' Ya no aparece con este filtro.' : ''}`);
+    const reference = orderReference(orderId);
+    const status = pending ? 'pendiente' : 'entregado';
+    const filterNotice = disappears ? ' Ya no aparece con este filtro.' : '';
+    setStatusUpdate(`Pedido ${reference} marcado como ${status}.${filterNotice}`);
   }
 
   return (
@@ -88,7 +104,7 @@ function OrderList({ orders, onToggleStatus, selectedDate, setSelectedDate }) {
       <div className={styles.fields}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="orders-date">Fecha de recogida</label>
-          <div className={styles.dateField}>
+          <div>
             <input
               type="date"
               id="orders-date"

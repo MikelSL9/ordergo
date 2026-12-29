@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { PRODUCT_CATALOG } from '../data/productCatalog';
+import { orderReference } from '../utils/orderReference';
 import styles from './OrderItem.module.css';
 
 function CardIcon({ path }) {
@@ -12,14 +13,14 @@ function CardIcon({ path }) {
 
 function OrderItem({ order, onToggleStatus }) {
   const isPending = order.status === 'pending'
-  const displayId = String(order.id).padStart(3, '0')
+  const reference = orderReference(order.id)
   const dialNumber = order.customerPhone.replace(/[\s().-]/g, '')
 
   return (
     <details className={styles.card} name="recogidas">
       <summary className={styles.summary}>
         <span className={styles.identity}>
-          <span className={styles.metadata}><span className={styles.srOnly}>Pedido </span>#{displayId}</span>
+          <span className={styles.metadata}><span className={styles.srOnly}>Pedido </span>{reference}</span>
           <strong className={styles.customer}>{order.customerName}</strong>
           <span className={styles.pickupTime}>
             <CardIcon path="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2" />
