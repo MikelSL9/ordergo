@@ -23,6 +23,7 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras
   const extraChickenQuantity = calculateChickenQuantity(extraDailyOrders)
 
   const isExtrasConfigured = Object.hasOwn(extrasByDate, selectedDate)
+  const hasCommittedExtraChicken = extraChickenQuantity > 0
 
   function handleOpenExtrasEditor() {
     setExtrasError('')
@@ -135,11 +136,11 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras
                 <button type="button" onClick={handleOpenExtrasEditor}>
                   {isExtrasConfigured ? 'Editar extras' : 'Configurar extras'}
                 </button>
-                {isExtrasConfigured &&
+                {isExtrasConfigured && !hasCommittedExtraChicken && (
                   <button type="button" onClick={handleResetClick}>
-                    Restablecer
+                    Eliminar previsión
                   </button>
-                }
+                )}
               </div>
             )}
           </section>

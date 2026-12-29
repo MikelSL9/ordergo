@@ -119,6 +119,8 @@ function App() {
   }
 
   const handleResetExtras = (date) => {
+    if (getOrderedExtraChickenForDate(date) > 0) return
+
     setExtrasByDate((currentExtrasByDate) => {
       const nextExtrasByDate = { ...currentExtrasByDate }
       delete nextExtrasByDate[date]
