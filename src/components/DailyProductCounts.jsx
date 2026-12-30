@@ -8,7 +8,7 @@ function DailyProductCounts({ orders, extrasByDate, onSaveExtras, onDeleteExtras
   const [extrasError, setExtrasError] = useState('')
 
   const dailyOrders = orders.filter((order) => {
-    return order.pickupDate === selectedDate
+    return order.pickupDate === selectedDate && order.status !== 'cancelled'
   })
 
   const normalDailyOrders = dailyOrders.filter((order) => {

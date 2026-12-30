@@ -75,6 +75,10 @@
   color: var(--action);
 }
 
+.badge[data-status='cancelled'] {
+  color: var(--text);
+}
+
 .icon {
   flex: none;
   width: 1rem;

@@ -38,7 +38,7 @@ function App() {
 
   const getOrderedExtraChickenForDate = (date, excludedOrderId) => {
     const sameDateExtras = orders.filter((order) =>
-      order.isExtra && order.pickupDate === date && order.id !== excludedOrderId
+      order.isExtra && order.pickupDate === date && order.id !== excludedOrderId && order.status !== 'cancelled'
     )
     return calculateChickenQuantity(sameDateExtras)
   }
@@ -90,13 +90,26 @@ function App() {
 
   const handleToggleStatus = (orderId) => {
     setOrders((currentOrders) => currentOrders.map((order) => {
-      if (order.id !== orderId) {
+      if (order.id !== orderId || order.status === 'cancelled') {
         return order
       }
 
       return {
         ...order,
         status: order.status === 'pending' ? 'delivered' : 'pending'
+      }
+    }))
+  }
+
+  const handleCancelOrder = (orderId) => {
+    setOrders((currentOrders) => currentOrders.map((order) => {
+      if (order.id !== orderId || order.status !== 'pending') {
+        return order
+      }
+
+      return {
+        ...order,
+        status: 'cancelled'
       }
     }))
   }
@@ -145,6 +158,7 @@ function App() {
               <OrderList
                 orders={orders}
                 onToggleStatus={handleToggleStatus}
+                onCancelOrder={handleCancelOrder}
                 selectedDate={selectedDate}
                 setSelectedDate={setSelectedDate}
               />

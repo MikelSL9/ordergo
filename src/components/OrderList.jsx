@@ -7,6 +7,7 @@ const statusFilters = [
   ['all', 'Todos'],
   ['pending', 'Pendientes'],
   ['delivered', 'Entregados'],
+  ['cancelled', 'Cancelados'],
 ];
 
 function normalize(value) {
@@ -18,7 +19,7 @@ function normalize(value) {
 
 const digits = (value) => value.replace(/\D/g, '');
 
-function OrderList({ orders, onToggleStatus, selectedDate, setSelectedDate }) {
+function OrderList({ orders, onToggleStatus, onCancelOrder, selectedDate, setSelectedDate }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [statusUpdate, setStatusUpdate] = useState('');
@@ -30,7 +31,8 @@ function OrderList({ orders, onToggleStatus, selectedDate, setSelectedDate }) {
   const ordersForDate = orders.filter((order) => order.pickupDate === selectedDate);
 
   const filteredOrders = ordersForDate.filter((order) => {
-    if (filter !== 'all' && order.status !== filter) {
+    const matchesStatus = filter === 'all' ? order.status !== 'cancelled' : order.status === filter;
+    if (!matchesStatus) {
       return false;
     }
 
@@ -49,10 +51,14 @@ function OrderList({ orders, onToggleStatus, selectedDate, setSelectedDate }) {
   });
 
   const hasOrders = ordersForDate.length > 0;
+  const hasFilters = filter !== 'all' || query !== '';
   let emptyHeading;
   let emptyCopy;
   if (!selectedDate) {
     emptyHeading = 'Selecciona una fecha';
+  } else if (hasOrders && !hasFilters) {
+    emptyHeading = 'No hay pedidos activos para esta fecha';
+    emptyCopy = 'Consulta el filtro Cancelados para ver los pedidos cancelados.';
   } else if (hasOrders) {
     emptyHeading = 'No hay coincidencias';
     emptyCopy = 'Prueba otra búsqueda o quita los filtros de esta fecha.';
@@ -97,6 +103,12 @@ function OrderList({ orders, onToggleStatus, selectedDate, setSelectedDate }) {
     const status = pending ? 'pendiente' : 'entregado';
     const filterNotice = disappears ? ' Ya no aparece con este filtro.' : '';
     setStatusUpdate(`Pedido ${reference} marcado como ${status}.${filterNotice}`);
+  }
+
+  function cancelOrder(orderId) {
+    activeFilter.current.focus();
+    onCancelOrder(orderId);
+    setStatusUpdate(`Pedido ${orderReference(orderId)} cancelado. Ya no aparece con este filtro.`);
   }
 
   return (
@@ -158,7 +170,7 @@ function OrderList({ orders, onToggleStatus, selectedDate, setSelectedDate }) {
           <div className={styles.empty}>
             <h2>{emptyHeading}</h2>
             {emptyCopy && <p>{emptyCopy}</p>}
-            {hasOrders && (
+            {hasOrders && hasFilters && (
               <button type="button" onClick={() => { updateFilter('all'); clearSearch(); }}>
                 Quitar filtros
               </button>
@@ -170,6 +182,7 @@ function OrderList({ orders, onToggleStatus, selectedDate, setSelectedDate }) {
             key={order.id}
             order={order}
             onToggleStatus={toggleStatus}
+            onCancelOrder={cancelOrder}
           />
         ))}
       </section>
